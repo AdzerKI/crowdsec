@@ -205,11 +205,14 @@ func NewServer(ctx context.Context, config *csconfig.LocalApiServerCfg, accessLo
 		log.Info("Loading CAPI manager")
 
 		apiClient, err = NewAPIC(ctx, config.OnlineClient, dbClient, config.ConsoleConfig, config.CapiWhitelists)
-		if err != nil {
+		switch {
+		case errors.Is(err, errCAPIUnavailable):
+			log.Errorf("starting without CAPI: %s", err)
+		case err != nil:
 			return nil, err
+		default:
+			log.Infof("CAPI manager configured successfully")
 		}
-
-		log.Infof("CAPI manager configured successfully")
 
 		controller.AlertsAddChan = apiClient.AlertsAddChan
 
